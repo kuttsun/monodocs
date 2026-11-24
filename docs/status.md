@@ -133,6 +133,14 @@ released Linux binary built was driven in a browser, its changed paragraphs in J
 read in the four views, and `next` moved onto 0.20.0. SmartScreen, a Windows 11 host, how the
 generated HTML looks in Edge, and a look over the screenshots remain a person's, as for 0.19.0.
 
+0.20.1 went out under `latest` from `release/0.20`, a branch made from the `v0.20.0` tag, because
+`main` already carries what 1.0 breaks. It brings the fixes made on `main` since 0.20.0 to the 0.20
+line: it closes the unpatched picomatch advisory's path by matching `(`, `)`, and `+` in the source
+patterns as characters, keeps watching the configuration across a save-by-rename, makes a body link
+to a route containing `%` reach its page, and checks the documentation against the code.
+`sidebar.exclude` still works on that line, with a warning. After `latest` moved, the published
+package and the release binaries were verified, and `next` moved onto 0.20.1.
+
 ## Completion Criteria Status
 
 ### v0.1: Markdown Single-HTML MVP
@@ -863,7 +871,7 @@ It changes what a build with a difference shows inside a changed block, and a bu
 - [x] `watch` and `serve` keep seeing the configuration after an editor saves it by renaming a temporary file over it, and follow a symbolic link to the file it names — `build.input-file.test.ts` covers both
 - [x] A link in a page body to a route containing `%` reaches its own page, the route written through `encodeURI` as the sidebar writes it — `postprocess.test.ts` covers it
 - [x] The configuration reference, the command reference, and [architecture.md](architecture.md) are checked against the code in both languages, as for 1.0 ([#263](https://github.com/kuttsun/monodocs/pull/263))
-- [ ] Publish `0.20.1` under the `latest` tag from `release/0.20`, with the CI guide pinned to it in the version change, verify it through `verify-published.yml` run with `dist_tag: 0.20.1` and its release binaries through `verify-release-binaries.yml`, and move `next` onto it
+- [x] Publish `0.20.1` under the `latest` tag from `release/0.20`, with the CI guide pinned to it in the version change, verify it through `verify-published.yml` run with `dist_tag: 0.20.1` and its release binaries through `verify-release-binaries.yml`, and move `next` onto it — published on 2026-11-24 from [#264](https://github.com/kuttsun/monodocs/pull/264), the GitHub release targeting `release/0.20`, with the CI guide pinned to `monodocs@0.20.1` four times in each language, and deployed so. `verify-published.yml` with `dist_tag: 0.20.1` passed on Linux and Windows; `verify-release-binaries.yml` passed 16 checks on Linux and 18 on Windows; [`scripts/verify-linux-binary.sh`](../scripts/verify-linux-binary.sh) passed all 16 in a `debian:stable-slim` container without Node.js. `next` and `latest` both read `0.20.1`
 
 ### 1.0
 
