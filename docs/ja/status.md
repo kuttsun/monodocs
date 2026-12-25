@@ -860,7 +860,8 @@ AsciiDoc のチェックリストと検索結果が既存の文書で変わり�
 
 - [x] 出荷する依存が advisory の対象から外れている。parse5 は hast-util-from-html 2.1.0 を通じて 8.1.1（GHSA-wp8c-jm64-5g84）、ws（GHSA-37g9-w4hg-h9qr）は、公開パッケージが宣言する puppeteer-core の範囲を `^25.19.0` にして外す。25.19.0 は ws 8.23.0 以上を求める最初の版なので、monodocs を上げれば、インストール済みの古い ws も置き換わる。出荷しない Vite も `app/` と `site/` で GHSA-p4f5-76q4-ffq7 の対象から外れている — `pnpm audit` とサイトの監査が通り、parse5 7.3.0 が例外を投げた連続する 2 つの下位サロゲートで、例外が出なくなった。puppeteer-core 25.16.0 と ws 8.22.0 を持つ 0.20.1 のインストールを上げると、ws が advisory の対象から外れる
 - [x] DOMPurify の 2 件の advisory（GHSA-hrxw-jjj6-2g2j、GHSA-qm7q-q8h9-jg8q）を、理由と削除条件を [development.md](development.md) に書いてアプリの監査から除外する。出荷する写しは Mermaid にビルド済みで入っており、monodocs は生成する HTML にテンプレートエンジンを載せない。取り下げられた picomatch の advisory は除外をやめる
-- [ ] `0.20.2` を `release/0.20` から `latest` タグで公開する。版の変更で CI ガイドをこの版に固定し、`dist_tag: 0.20.2` で走らせた `verify-published.yml` と、リリースバイナリの `verify-release-binaries.yml` で確かめ、`next` をこの版に移す
+- [ ] `0.20.2` を `release/0.20` から `latest` タグで公開する。版の変更で CI ガイドをこの版に固定し、`dist_tag: 0.20.2` で走らせた `verify-published.yml` で確かめ、1.0 のプレリリースが `next` に無ければ `next` をこの版に移す
+- [ ] `v0.20.2` のリリースバイナリを `verify-release-binaries.yml` で確かめ、Node.js の無い環境で [`scripts/verify-linux-binary.sh`](../../scripts/verify-linux-binary.sh) を走らせる。Node.js の無い Windows 11 のホストでの確認と、Windows で人にしか答えられない項目は、0.20.0 と同じく残る
 
 ### 1.0
 
