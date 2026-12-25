@@ -49,7 +49,14 @@ corepack による pnpm の都度ダウンロードが発生しない。
 
 ### 監査から除外しているアプリ依存関係の advisory
 
-`app/pnpm-workspace.yaml` の `auditConfig.ignoreGhsas` に GHSA-fc5q-39xc-vjpf を挙げ、`pnpm audit` がこれで失敗しないようにしています。修正版の無い高深刻度の picomatch の advisory です（最新の 4.0.7 も該当します）。`+(*a)` のような、枝が 1 つの繰り返しの拡張 glob が、細工したパスで指数的に後戻りする正規表現になり、ビルドを止めうるというものです。monodocs が picomatch に渡すのは `sources.include` と `sources.exclude` だけで（`app/packages/core/src/scan.ts`）、拡張 glob を切っているので、advisory の経路には入りません。monodocs は拡張 glob を文書に書いたこともありません。また `(`、`)`、`+` を文字そのものとして照合するので、`notes (old).md` のような名前をそのまま書け、普通に書いた括弧の組に `+` が付くこともありません。閉じるのは advisory の経路で、遅い glob のすべてではありません。たとえば長い `*` の並びも遅くなります。設定は、文書と同じく、ビルドする人が書く信頼できる入力です（[architecture.md](architecture.md) のセキュリティ境界）。monodocs は自分の設定からは身を守りません。ほかの写しは `vite` と `vitest` の下にあり、出荷しません。`site/` もドキュメントサイトのビルドツールである `vite` の下に自分の写しを解決しますが、これも出荷しません。npm には除外の一覧が無いので、サイトの監査は [`scripts/audit-site.mjs`](../../scripts/audit-site.mjs) を実行し、その `IGNORED` でこの advisory を除きます。修正版の picomatch が公開され、両方の lockfile がそれを解決したら、両方の除外を削除します。括弧の組と拡張 glob は表に出したことがないので、エスケープは残します。2026-11-18 時点の再点検では、picomatch の最新は 4.0.7 です。
+`app/pnpm-workspace.yaml` の `auditConfig.ignoreGhsas` に GHSA-hrxw-jjj6-2g2j（high）と GHSA-qm7q-q8h9-jg8q（moderate）を挙げ、`pnpm audit` がこれらで失敗しないようにしています。どちらも DOMPurify の advisory で、それぞれ 3.5.0 と 3.4.18 で修正されています。`SAFE_FOR_TEMPLATES: true` のとき、サニタイズ済みのマークアップが `innerHTML` に代入された時点で `{{…}}` の式に戻りえ、その DOM をコンパイルするテンプレートエンジン（Vue、AngularJS）が式を評価する、というものです。
+
+- **override では出荷物が直りません。** 出荷する写しは Mermaid の `mermaid.min.js` にビルド済みで入っています。monodocs が載せる Mermaid 12.3.0 の中身は DOMPurify 3.4.17 で、12.x の最新である 12.4.1 でも変わりません。
+- **出荷するものは脆弱な経路に届きません。** Mermaid が自らこのオプションを有効にすることはありません。図の側の設定が `dompurifyConfig` を通じて有効にできる可能性はありますが、monodocs は生成する HTML にテンプレートエンジンを載せないので、式を評価するものがありません。カスタムテーマや AsciiDoc の passthrough で書き手が載せるエンジンは、信頼できる入力として扱います（[architecture.md](architecture.md) のセキュリティ境界）。
+
+採用した Mermaid が DOMPurify 3.5.0 以降を同梱するか、DOMPurify を含まなくなったら、両方の除外を削除します。書き直された Mermaid 13.0.0 は DOMPurify を含みません。採用したランタイムの中身は `mermaid-notices.txt` に載っています。最終確認は 2026-12-25 です。
+
+GHSA-fc5q-39xc-vjpf（picomatch）は 2026-12-25 まで両方の監査から除外していました。この advisory は 2026-11-18 に取り下げられたので、除外を削除しました。npm に除外の一覧が無いためサイトの監査が実行する [`scripts/audit-site.mjs`](../../scripts/audit-site.mjs) の `IGNORED` は、空になっています。`app/packages/core/src/scan.ts` の扱いは残します。拡張 glob は切ってあり、`(`、`)`、`+` は文字そのものとして照合するので、`notes (old).md` のような名前をそのまま書けます。括弧の組と拡張 glob は表に出したことがありません。長い `*` の並びのように遅い glob は今も書けますが、設定は文書と同じく信頼できる入力です（[architecture.md](architecture.md) のセキュリティ境界）。
 
 ### 依存関係の公開後経過時間ポリシー
 
@@ -64,7 +71,7 @@ pnpm 11 は、公開から `minimumReleaseAge` 分（既定 1440 分＝24 時間
 
 ### サイト依存関係のセキュリティ override
 
-`site/` の standalone package は Vite を一時的に `~6.4.5` へ固定しています。VitePress 1.6.4 が宣言する Vite `^5.4.14` は、Dependabot が検出する Vite / esbuild の advisory 対象版へ解決されるためです。override は Vite 6.4 の patch release に限定し、`npm ci`、`npm audit`、VitePress production build を通し続けてください。安全な Vite を含む範囲を宣言する安定版 VitePress へ更新するときに削除を再検討します。2026-11-02 時点の再点検では、安定版は依然として VitePress 1.6.4（`vite ^5.4.14`）、VitePress 2 は alpha（`next` タグの `2.0.0-alpha.21`）のみなので、override を維持します。2026-10-20 に公開された launch-editor の advisory（GHSA-587h-7wmj-h5pm、GHSA-698v-4r3x-3vcv、GHSA-r825-w8mm-5pxw）が Vite 6.4.3 までを対象とするため、`~6.4.3` から `~6.4.4` に上げました。2026-10-29 に公開され、Vite 6.4.4 を対象とする GHSA-8g5g-mxqh-grgj（クエリによる `server.fs.deny` の回避）のため、`~6.4.4` から `~6.4.5` に上げました。
+`site/` の standalone package は Vite を一時的に `~6.4.6` へ固定しています。VitePress 1.6.4 が宣言する Vite `^5.4.14` は、Dependabot が検出する Vite / esbuild の advisory 対象版へ解決されるためです。override は Vite 6.4 の patch release に限定し、`npm ci`、`npm audit`、VitePress production build を通し続けてください。安全な Vite を含む範囲を宣言する安定版 VitePress へ更新するときに削除を再検討します。2026-12-25 時点の再点検では、安定版は依然として VitePress 1.6.4（`vite ^5.4.14`）、VitePress 2 は alpha（`next` タグの `2.0.0-alpha.21`）のみなので、override を維持します。2026-10-20 に公開された launch-editor の advisory（GHSA-587h-7wmj-h5pm、GHSA-698v-4r3x-3vcv、GHSA-r825-w8mm-5pxw）が Vite 6.4.3 までを対象とするため、`~6.4.3` から `~6.4.4` に上げました。2026-10-29 に公開され、Vite 6.4.4 を対象とする GHSA-8g5g-mxqh-grgj（クエリによる `server.fs.deny` の回避）のため、`~6.4.4` から `~6.4.5` に上げました。Vite 6.4.5 を対象とする GHSA-p4f5-76q4-ffq7（ネットワークに公開した開発サーバーでのリモートコード実行）のため、`~6.4.5` から `~6.4.6` に上げました。
 
 ### サイトのテーマ
 

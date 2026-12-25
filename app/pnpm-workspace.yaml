@@ -4,10 +4,11 @@ allowBuilds:
   esbuild: true
 auditConfig:
   ignoreGhsas:
-    # picomatch: ReDoS through single-branch repeated extglobs (high; no patched version — 4.0.7 is
-    # the latest). monodocs passes it only the configuration's sources.include and sources.exclude,
-    # with extended globs off (noextglob in scan.ts), so the advisory's path is not reached; the
-    # configuration is trusted input. The other copies are under vite and vitest, which do not
-    # ship. Remove this entry when a patched picomatch is published and resolved
+    # DOMPurify: SAFE_FOR_TEMPLATES bypasses (patched in 3.4.18 and 3.5.0). The copy that ships is
+    # prebuilt into mermaid.min.js (3.4.17, also in Mermaid 12.4.1), so an override would change
+    # nothing that ships. The bypass runs only where a template engine such as Vue compiles the
+    # sanitized DOM, and monodocs puts none in the HTML it generates. Remove both entries when the
+    # Mermaid adopted bundles DOMPurify 3.5.0 or later, or none, as 13.0.0 does
     # (docs/development.md).
-    - GHSA-fc5q-39xc-vjpf
+    - GHSA-hrxw-jjj6-2g2j
+    - GHSA-qm7q-q8h9-jg8q

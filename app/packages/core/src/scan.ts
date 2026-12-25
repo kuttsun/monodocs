@@ -55,7 +55,7 @@ export async function scanSourceFiles(
 ): Promise<SourceFile[]> {
   const include = options.include ?? [];
   // Extended globs are off: picomatch compiles one such as `+(*a)` into a regular expression that
-  // backtracks exponentially on a crafted path (GHSA-fc5q-39xc-vjpf, unpatched in 4.0.7), and
+  // backtracks exponentially on a crafted path (GHSA-fc5q-39xc-vjpf, since withdrawn), and
   // monodocs never documented them. `(`, `)`, and `+` are matched as the characters they are, as a
   // file name such as `notes (old).md` needs, which also keeps a group written plainly from taking a
   // `+`. Braces still expand (`*.{md,adoc}`). This closes the advisory's path, not every slow glob:

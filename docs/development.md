@@ -53,23 +53,33 @@ other dev tool. While `vite` was only a peer dependency of `vitest`, Dependabot'
 the upstream fix. The declaration adds nothing to the install (`vitest` required it already) or to the
 published bundle.
 
-### App Dependency Advisory Ignored in the Audit
+### App Dependency Advisories Ignored in the Audit
 
-`app/pnpm-workspace.yaml` lists GHSA-fc5q-39xc-vjpf under `auditConfig.ignoreGhsas`, so `pnpm audit` does
-not fail on it. It is a high-severity picomatch advisory with no patched version (4.0.7, the latest, is
-affected): a single-branch repeated extended glob such as `+(*a)` compiles to a regular expression that
-backtracks exponentially on a crafted path, which can block the build. monodocs calls picomatch only on
-`sources.include` and `sources.exclude` (`app/packages/core/src/scan.ts`), with extended globs off, so the
-advisory's path is not reached; monodocs never documented extended globs. It also matches `(`, `)`, and `+`
-as the characters they are, so a name such as `notes (old).md` can be written as it is and a group written
-plainly cannot take a `+`. That closes the advisory's path, not every slow glob: a long run of stars, for
-one, is slow too. The configuration is trusted input, written by whoever runs the build, as the documents
-are ([architecture.md](architecture.md), Security Boundaries); monodocs does not defend against its own
-configuration. The other copies are under `vite` and `vitest`, which do not ship. `site/` resolves its own
-copy under `vite` too, the documentation site's build tool, which does not ship either: npm has no ignore
-list, so the site's audit runs [`scripts/audit-site.mjs`](../scripts/audit-site.mjs), which sets the advisory
-aside in `IGNORED`. Remove both entries when a patched picomatch is published and the lockfiles resolve it; the escaping stays, since groups and extended
-globs were never a surface. Last checked 2026-11-18: picomatch 4.0.7 is the latest.
+`app/pnpm-workspace.yaml` lists GHSA-hrxw-jjj6-2g2j (high) and GHSA-qm7q-q8h9-jg8q (moderate) under
+`auditConfig.ignoreGhsas`, so `pnpm audit` does not fail on them. Both are DOMPurify advisories, patched in
+3.5.0 and 3.4.18: with `SAFE_FOR_TEMPLATES: true`, sanitized markup can still become a live `{{…}}` expression
+once it is assigned to `innerHTML`, which a template engine that then compiles that DOM (Vue, AngularJS)
+evaluates.
+
+- **An override would fix nothing that ships.** The copy that ships is prebuilt into Mermaid's
+  `mermaid.min.js`: DOMPurify 3.4.17 in the Mermaid 12.3.0 monodocs carries, and still in 12.4.1, the
+  latest 12.x.
+- **What ships does not reach the vulnerable path.** Mermaid does not turn the option on by itself. A
+  diagram's own configuration may be able to, through `dompurifyConfig`, but monodocs puts no template
+  engine in the HTML it generates, so nothing evaluates the expression. An engine an author adds, through a
+  custom theme or an AsciiDoc passthrough, is trusted input ([architecture.md](architecture.md), Security
+  Boundaries).
+
+Remove both entries when the Mermaid adopted bundles DOMPurify 3.5.0 or later, or none: Mermaid 13.0.0, a
+rewrite, carries no DOMPurify. `mermaid-notices.txt` lists what the adopted runtime carries. Last checked 2026-12-25.
+
+GHSA-fc5q-39xc-vjpf (picomatch) was set aside in both audits until 2026-12-25. The advisory was withdrawn on
+2026-11-18, so its entries were removed, and `IGNORED` in [`scripts/audit-site.mjs`](../scripts/audit-site.mjs),
+which the site's audit runs because npm has no ignore list, is empty. The handling in
+`app/packages/core/src/scan.ts` stays: extended globs are off and `(`, `)`, and `+` match as the characters
+they are, so a name such as `notes (old).md` can be written as it is. Groups and extended globs were never a
+surface. A slow glob can still be written, such as a long run of stars; the configuration is trusted input, as
+the documents are ([architecture.md](architecture.md), Security Boundaries).
 
 ### Release-Age Policy for Dependencies
 
@@ -91,15 +101,17 @@ pnpm cutoff when their CI runs.
 
 ### Site Dependency Security Override
 
-The standalone package under `site/` temporarily overrides Vite to `~6.4.5`: VitePress 1.6.4 declares Vite
+The standalone package under `site/` temporarily overrides Vite to `~6.4.6`: VitePress 1.6.4 declares Vite
 `^5.4.14`, which resolves to versions covered by the Vite and esbuild advisories Dependabot detects. The
 override is limited to Vite 6.4 patch releases and must keep passing `npm ci`, `npm audit`, and the VitePress
 production build. Revisit and remove it when upgrading to a stable VitePress release whose declared Vite
-range includes a secure version. Last checked 2026-11-02: stable is still VitePress 1.6.4 with `vite ^5.4.14`
+range includes a secure version. Last checked 2026-12-25: stable is still VitePress 1.6.4 with `vite ^5.4.14`
 (VitePress 2 is alpha only, `2.0.0-alpha.21` on `next`), so the override stays. It moved from `~6.4.3` to
 `~6.4.4` for the launch-editor advisories published 2026-10-20 (GHSA-587h-7wmj-h5pm, GHSA-698v-4r3x-3vcv,
 GHSA-r825-w8mm-5pxw), which cover Vite up to 6.4.3, and from `~6.4.4` to `~6.4.5` for GHSA-8g5g-mxqh-grgj
 (`server.fs.deny` bypassed with queries), published 2026-10-29, which covers Vite 6.4.4.
+It moved from `~6.4.5` to `~6.4.6` for GHSA-p4f5-76q4-ffq7 (remote code execution through a dev server exposed
+to the network), which covers Vite 6.4.5.
 
 ### Site Theme
 

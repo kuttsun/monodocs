@@ -421,7 +421,7 @@ than under `pdf`.
 
 `monodocs` converts trusted documents managed by the user or the user's team, and its configuration is
 trusted the same way: a `sources.include` or `sources.exclude` pattern is compiled into a regular expression,
-and one written to be slow can slow the build. Extended globs, the path of an unpatched picomatch advisory, are
+and one written to be slow can slow the build. Extended globs, which can compile into such an expression, are
 off ([development.md](development.md)).
 
 - Markdown raw HTML is discarded by the default remark-rehype path. The one exception is the page-break marker
