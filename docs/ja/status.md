@@ -2,7 +2,7 @@
 
 [English](../status.md)
 
-最終更新: 2026-11-24
+最終更新: 2026-12-25
 
 ## 対応状況
 
@@ -855,6 +855,12 @@ AsciiDoc のチェックリストと検索結果が既存の文書で変わり�
 - [x] `%` を含む route へのページ本文のリンクが、そのページに着く。route はサイドバーと同じく `encodeURI` して書く — `postprocess.test.ts` が確かめる
 - [x] 設定リファレンス、コマンドリファレンス、[architecture.md](architecture.md) を、1.0 と同じく両言語でコードと突き合わせる（[#263](https://github.com/kuttsun/monodocs/pull/263)）
 - [x] `0.20.1` を `release/0.20` から `latest` タグで公開する。版の変更で CI ガイドをこの版に固定し、`dist_tag: 0.20.1` で走らせた `verify-published.yml` と、リリースバイナリの `verify-release-binaries.yml` で確かめ、`next` をこの版に移す — 2026-11-24 に [#264](https://github.com/kuttsun/monodocs/pull/264) から、`release/0.20` を指す GitHub release として公開した。CI ガイドは各言語 4 か所で `monodocs@0.20.1` に固定され、そのままデプロイされた。`dist_tag: 0.20.1` の `verify-published.yml` は Linux と Windows で通り、`verify-release-binaries.yml` は Linux で 16、Windows で 18 の確認が通った。Node.js の無い `debian:stable-slim` コンテナで [`scripts/verify-linux-binary.sh`](../../scripts/verify-linux-binary.sh) の 16 項目すべてが通った。`next` と `latest` はどちらも `0.20.1`
+
+**0.20.2**（[#270](https://github.com/kuttsun/monodocs/pull/270)）。0.20.1 と同じく `release/0.20` から出す
+
+- [x] 出荷する依存が advisory の対象から外れている。parse5 は hast-util-from-html 2.1.0 を通じて 8.1.1（GHSA-wp8c-jm64-5g84）、ws は puppeteer-core の下で 8.23.4（GHSA-37g9-w4hg-h9qr）。出荷しない Vite も `app/` と `site/` で GHSA-p4f5-76q4-ffq7 の対象から外れている — `pnpm audit` とサイトの監査が通り、parse5 7.3.0 が例外を投げた連続する 2 つの下位サロゲートで、例外が出なくなった
+- [x] DOMPurify の 2 件の advisory（GHSA-hrxw-jjj6-2g2j、GHSA-qm7q-q8h9-jg8q）を、理由と削除条件を [development.md](development.md) に書いてアプリの監査から除外する。出荷する写しは Mermaid にビルド済みで入っており、monodocs は生成する HTML にテンプレートエンジンを載せない。取り下げられた picomatch の advisory は除外をやめる
+- [ ] `0.20.2` を `release/0.20` から `latest` タグで公開する。版の変更で CI ガイドをこの版に固定し、`dist_tag: 0.20.2` で走らせた `verify-published.yml` と、リリースバイナリの `verify-release-binaries.yml` で確かめ、`next` をこの版に移す
 
 ### 1.0
 
