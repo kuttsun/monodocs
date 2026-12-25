@@ -2,7 +2,7 @@
 
 [English](../status.md)
 
-最終更新: 2026-11-24
+最終更新: 2026-12-25
 
 ## 対応状況
 
@@ -117,6 +117,12 @@ Shiki 4.6.0 は一部の言語のコードの色分けを変え、Mermaid 12.3.0
 ブラウザで操作して確かめ、変更された日本語と英語の段落を 4 つの表示で読み、`next` を 0.20.0 に移した。
 SmartScreen、Windows 11 ホストでの実行、生成した HTML の Edge での見え方、スクリーンショットをざっと見ることは、
 0.19.0 と同じく人の確認として残る。
+
+0.20.1 は、`main` に 1.0 の破壊的変更がすでに入っているため、`v0.20.0` タグから作った `release/0.20` から
+`latest` に出した。0.20.0 のあとに `main` で直したものを 0.20 系に届ける。修正版の無い picomatch の advisory の
+経路を閉じ（ソースのパターンの `(`、`)`、`+` を文字として照合する）、rename 保存のあとも設定の変更を拾い、
+`%` を含む route への本文のリンクを直し、文書をコードと突き合わせた。この系列では `sidebar.exclude` はまだ
+使え、警告が出る。`latest` を動かしたあとに、公開パッケージとリリースバイナリを検証し、`next` を 0.20.1 に移した。
 
 ## 完了条件の達成状況
 
@@ -848,7 +854,14 @@ AsciiDoc のチェックリストと検索結果が既存の文書で変わり�
 - [x] エディタが一時ファイルを rename して設定を保存したあとも、`watch` と `serve` が設定の変更を拾い、設定へのシンボリックリンクはその指す先のファイルを追う — `build.input-file.test.ts` が両方を確かめる
 - [x] `%` を含む route へのページ本文のリンクが、そのページに着く。route はサイドバーと同じく `encodeURI` して書く — `postprocess.test.ts` が確かめる
 - [x] 設定リファレンス、コマンドリファレンス、[architecture.md](architecture.md) を、1.0 と同じく両言語でコードと突き合わせる（[#263](https://github.com/kuttsun/monodocs/pull/263)）
-- [ ] `0.20.1` を `release/0.20` から `latest` タグで公開する。版の変更で CI ガイドをこの版に固定し、`dist_tag: 0.20.1` で走らせた `verify-published.yml` と、リリースバイナリの `verify-release-binaries.yml` で確かめ、`next` をこの版に移す
+- [x] `0.20.1` を `release/0.20` から `latest` タグで公開する。版の変更で CI ガイドをこの版に固定し、`dist_tag: 0.20.1` で走らせた `verify-published.yml` と、リリースバイナリの `verify-release-binaries.yml` で確かめ、`next` をこの版に移す — 2026-11-24 に [#264](https://github.com/kuttsun/monodocs/pull/264) から、`release/0.20` を指す GitHub release として公開した。CI ガイドは各言語 4 か所で `monodocs@0.20.1` に固定され、そのままデプロイされた。`dist_tag: 0.20.1` の `verify-published.yml` は Linux と Windows で通り、`verify-release-binaries.yml` は Linux で 16、Windows で 18 の確認が通った。Node.js の無い `debian:stable-slim` コンテナで [`scripts/verify-linux-binary.sh`](../../scripts/verify-linux-binary.sh) の 16 項目すべてが通った。`next` と `latest` はどちらも `0.20.1`
+
+**0.20.2**（[#270](https://github.com/kuttsun/monodocs/pull/270)、[#272](https://github.com/kuttsun/monodocs/pull/272)）。0.20.1 と同じく `release/0.20` から出す
+
+- [x] 出荷する依存が advisory の対象から外れている。parse5 は hast-util-from-html 2.1.0 を通じて 8.1.1（GHSA-wp8c-jm64-5g84）、ws（GHSA-37g9-w4hg-h9qr）は、公開パッケージが宣言する puppeteer-core の範囲を `^25.19.0` にして外す。25.19.0 は ws 8.23.0 以上を求める最初の版なので、monodocs を上げれば、インストール済みの古い ws も置き換わる。出荷しない Vite も `app/` と `site/` で GHSA-p4f5-76q4-ffq7 の対象から外れている — `pnpm audit` とサイトの監査が通り、parse5 7.3.0 が例外を投げた連続する 2 つの下位サロゲートで、例外が出なくなった。puppeteer-core 25.16.0 と ws 8.22.0 を持つ 0.20.1 のインストールを上げると、ws が advisory の対象から外れる
+- [x] DOMPurify の 2 件の advisory（GHSA-hrxw-jjj6-2g2j、GHSA-qm7q-q8h9-jg8q）を、理由と削除条件を [development.md](development.md) に書いてアプリの監査から除外する。出荷する写しは Mermaid にビルド済みで入っており、monodocs は生成する HTML にテンプレートエンジンを載せない。取り下げられた picomatch の advisory は除外をやめる
+- [ ] `0.20.2` を `release/0.20` から `latest` タグで公開する。版の変更で CI ガイドをこの版に固定し、`dist_tag: 0.20.2` で走らせた `verify-published.yml` で確かめ、1.0 のプレリリースが `next` に無ければ `next` をこの版に移す
+- [ ] `v0.20.2` のリリースバイナリを `verify-release-binaries.yml` で確かめ、Node.js の無い環境で [`scripts/verify-linux-binary.sh`](../../scripts/verify-linux-binary.sh) を走らせる。Node.js の無い Windows 11 のホストでの確認と、Windows で人にしか答えられない項目は、0.20.0 と同じく残る
 
 ### 1.0
 

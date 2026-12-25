@@ -2,7 +2,7 @@
 
 [日本語](ja/status.md)
 
-Last updated: 2026-11-24
+Last updated: 2026-12-25
 
 ## Support Status
 
@@ -132,6 +132,14 @@ drawings it pre-renders — the samples' flowcharts measured pixel-identical to 
 released Linux binary built was driven in a browser, its changed paragraphs in Japanese and English
 read in the four views, and `next` moved onto 0.20.0. SmartScreen, a Windows 11 host, how the
 generated HTML looks in Edge, and a look over the screenshots remain a person's, as for 0.19.0.
+
+0.20.1 went out under `latest` from `release/0.20`, a branch made from the `v0.20.0` tag, because
+`main` already carries what 1.0 breaks. It brings the fixes made on `main` since 0.20.0 to the 0.20
+line: it closes the unpatched picomatch advisory's path by matching `(`, `)`, and `+` in the source
+patterns as characters, keeps watching the configuration across a save-by-rename, makes a body link
+to a route containing `%` reach its page, and checks the documentation against the code.
+`sidebar.exclude` still works on that line, with a warning. After `latest` moved, the published
+package and the release binaries were verified, and `next` moved onto 0.20.1.
 
 ## Completion Criteria Status
 
@@ -863,7 +871,14 @@ It changes what a build with a difference shows inside a changed block, and a bu
 - [x] `watch` and `serve` keep seeing the configuration after an editor saves it by renaming a temporary file over it, and follow a symbolic link to the file it names — `build.input-file.test.ts` covers both
 - [x] A link in a page body to a route containing `%` reaches its own page, the route written through `encodeURI` as the sidebar writes it — `postprocess.test.ts` covers it
 - [x] The configuration reference, the command reference, and [architecture.md](architecture.md) are checked against the code in both languages, as for 1.0 ([#263](https://github.com/kuttsun/monodocs/pull/263))
-- [ ] Publish `0.20.1` under the `latest` tag from `release/0.20`, with the CI guide pinned to it in the version change, verify it through `verify-published.yml` run with `dist_tag: 0.20.1` and its release binaries through `verify-release-binaries.yml`, and move `next` onto it
+- [x] Publish `0.20.1` under the `latest` tag from `release/0.20`, with the CI guide pinned to it in the version change, verify it through `verify-published.yml` run with `dist_tag: 0.20.1` and its release binaries through `verify-release-binaries.yml`, and move `next` onto it — published on 2026-11-24 from [#264](https://github.com/kuttsun/monodocs/pull/264), the GitHub release targeting `release/0.20`, with the CI guide pinned to `monodocs@0.20.1` four times in each language, and deployed so. `verify-published.yml` with `dist_tag: 0.20.1` passed on Linux and Windows; `verify-release-binaries.yml` passed 16 checks on Linux and 18 on Windows; [`scripts/verify-linux-binary.sh`](../scripts/verify-linux-binary.sh) passed all 16 in a `debian:stable-slim` container without Node.js. `next` and `latest` both read `0.20.1`
+
+**0.20.2** ([#270](https://github.com/kuttsun/monodocs/pull/270), [#272](https://github.com/kuttsun/monodocs/pull/272)), to be released from `release/0.20`, as 0.20.1 was
+
+- [x] The dependencies that ship are past their advisories: parse5 8.1.1 (GHSA-wp8c-jm64-5g84), through hast-util-from-html 2.1.0, and ws (GHSA-37g9-w4hg-h9qr) through the published package's puppeteer-core range, `^25.19.0`, the first version to require ws 8.23.0, so that upgrading monodocs replaces an older ws an install holds. Vite, which does not ship, is past GHSA-p4f5-76q4-ffq7 in `app/` and `site/` — `pnpm audit` and the site's audit pass, and two consecutive low surrogates, which made parse5 7.3.0 throw, no longer do; upgrading an install of 0.20.1 that held puppeteer-core 25.16.0 and ws 8.22.0 leaves ws past the advisory
+- [x] DOMPurify's two advisories (GHSA-hrxw-jjj6-2g2j, GHSA-qm7q-q8h9-jg8q) are set aside in the app's audit, with the reason and the removal condition in [development.md](development.md): the copy that ships is prebuilt into Mermaid, and monodocs puts no template engine in the HTML it generates. The withdrawn picomatch advisory is no longer set aside
+- [ ] Publish `0.20.2` under the `latest` tag from `release/0.20`, with the CI guide pinned to it in the version change, verify it through `verify-published.yml` run with `dist_tag: 0.20.2`, and move `next` onto it unless a 1.0 prerelease is there
+- [ ] Verify the `v0.20.2` release binaries through `verify-release-binaries.yml`, and run [`scripts/verify-linux-binary.sh`](../scripts/verify-linux-binary.sh) where there is no Node.js. A Windows 11 host without Node.js, and what only a person can answer on Windows, remain open as for 0.20.0
 
 ### 1.0
 
