@@ -12,9 +12,7 @@ import { spawnSync } from "node:child_process";
 
 /** Advisories set aside, each with its reason in docs/development.md. */
 const IGNORED = new Map([
-  // picomatch ReDoS through single-branch repeated extglobs, with no patched version; the site's
-  // copy is under vite, a build tool that does not ship.
-  ["GHSA-fc5q-39xc-vjpf", "picomatch, no patched version; under vite, which does not ship"],
+  // ["GHSA-xxxx-xxxx-xxxx", "package, why it is set aside"],
 ]);
 
 const run = spawnSync("npm", ["audit", "--json"], {
