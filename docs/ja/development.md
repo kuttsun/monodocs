@@ -51,10 +51,10 @@ corepack による pnpm の都度ダウンロードが発生しない。
 
 `app/pnpm-workspace.yaml` の `auditConfig.ignoreGhsas` に GHSA-hrxw-jjj6-2g2j（high）と GHSA-qm7q-q8h9-jg8q（moderate）を挙げ、`pnpm audit` がこれらで失敗しないようにしています。どちらも DOMPurify の advisory で、それぞれ 3.5.0 と 3.4.18 で修正されています。`SAFE_FOR_TEMPLATES: true` のとき、サニタイズ済みのマークアップが `innerHTML` に代入された時点で `{{…}}` の式に戻りえ、その DOM をコンパイルするテンプレートエンジン（Vue、AngularJS）が式を評価する、というものです。
 
-- **override では出荷物が直りません。** 出荷する写しは Mermaid の `mermaid.min.js` にビルド済みで入っています。monodocs が載せる Mermaid 12.3.0 の中身は DOMPurify 3.4.17 で、12.4.0 でも変わりません。
-- **出荷するものは脆弱な経路に届きません。** Mermaid が自らこのオプションを有効にすることはありません。図の側の設定が `dompurifyConfig` を通じて有効にできる可能性はありますが、生成した HTML にテンプレートエンジンは無いので、式を評価するものがありません。
+- **override では出荷物が直りません。** 出荷する写しは Mermaid の `mermaid.min.js` にビルド済みで入っています。monodocs が載せる Mermaid 12.3.0 の中身は DOMPurify 3.4.17 で、12.x の最新である 12.4.1 でも変わりません。
+- **出荷するものは脆弱な経路に届きません。** Mermaid が自らこのオプションを有効にすることはありません。図の側の設定が `dompurifyConfig` を通じて有効にできる可能性はありますが、monodocs は生成する HTML にテンプレートエンジンを載せないので、式を評価するものがありません。カスタムテーマや AsciiDoc の passthrough で書き手が載せるエンジンは、信頼できる入力として扱います（[architecture.md](architecture.md) のセキュリティ境界）。
 
-採用した Mermaid が DOMPurify 3.5.0 以降を同梱したら、両方の除外を削除します。版は `mermaid-notices.txt` に載っています。最終確認は 2026-12-25 です。
+採用した Mermaid が DOMPurify 3.5.0 以降を同梱するか、DOMPurify を含まなくなったら、両方の除外を削除します。書き直された Mermaid 13.0.0 は DOMPurify を含みません。採用したランタイムの中身は `mermaid-notices.txt` に載っています。最終確認は 2026-12-25 です。
 
 GHSA-fc5q-39xc-vjpf（picomatch）は 2026-12-25 まで両方の監査から除外していました。この advisory は 2026-11-18 に取り下げられたので、除外を削除しました。npm に除外の一覧が無いためサイトの監査が実行する [`scripts/audit-site.mjs`](../../scripts/audit-site.mjs) の `IGNORED` は、空になっています。`app/packages/core/src/scan.ts` の扱いは残します。拡張 glob は切ってあり、`(`、`)`、`+` は文字そのものとして照合するので、`notes (old).md` のような名前をそのまま書けます。括弧の組と拡張 glob は表に出したことがありません。長い `*` の並びのように遅い glob は今も書けますが、設定は文書と同じく信頼できる入力です（[architecture.md](architecture.md) のセキュリティ境界）。
 

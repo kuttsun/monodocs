@@ -62,13 +62,16 @@ once it is assigned to `innerHTML`, which a template engine that then compiles t
 evaluates.
 
 - **An override would fix nothing that ships.** The copy that ships is prebuilt into Mermaid's
-  `mermaid.min.js`: DOMPurify 3.4.17 in the Mermaid 12.3.0 monodocs carries, and still in 12.4.0.
+  `mermaid.min.js`: DOMPurify 3.4.17 in the Mermaid 12.3.0 monodocs carries, and still in 12.4.1, the
+  latest 12.x.
 - **What ships does not reach the vulnerable path.** Mermaid does not turn the option on by itself. A
-  diagram's own configuration may be able to, through `dompurifyConfig`, but the generated HTML carries no
-  template engine, so nothing evaluates the expression.
+  diagram's own configuration may be able to, through `dompurifyConfig`, but monodocs puts no template
+  engine in the HTML it generates, so nothing evaluates the expression. An engine an author adds, through a
+  custom theme or an AsciiDoc passthrough, is trusted input ([architecture.md](architecture.md), Security
+  Boundaries).
 
-Remove both entries when the Mermaid adopted bundles DOMPurify 3.5.0 or later; `mermaid-notices.txt` lists the
-version. Last checked 2026-12-25.
+Remove both entries when the Mermaid adopted bundles DOMPurify 3.5.0 or later, or none: Mermaid 13.0.0, a
+rewrite, carries no DOMPurify. `mermaid-notices.txt` lists what the adopted runtime carries. Last checked 2026-12-25.
 
 GHSA-fc5q-39xc-vjpf (picomatch) was set aside in both audits until 2026-12-25. The advisory was withdrawn on
 2026-11-18, so its entries were removed, and `IGNORED` in [`scripts/audit-site.mjs`](../scripts/audit-site.mjs),
